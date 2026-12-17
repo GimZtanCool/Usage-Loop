@@ -58,6 +58,8 @@ binary = "codex"
 model = ""
 # Optional reasoning effort override via `-c model_reasoning_effort="..."` (leave empty to skip)
 reasoning_effort = "low"
+# Skip ~/.codex/config.toml (avoids loading MCP servers/stale model overrides; keeps auth.json)
+ignore_user_config = true
 # Optional extra CLI flags appended verbatim
 extra_args = []
 

@@ -65,6 +65,7 @@ class CodexProviderConfig:
     binary: str = "codex"
     model: str = ""
     reasoning_effort: str = "low"
+    ignore_user_config: bool = True
     extra_args: tuple[str, ...] = ()
 
 
@@ -279,6 +280,7 @@ def load_config(path: Path | str) -> AppConfig:
         binary=str(codex_raw.get("binary", "codex")),
         model=str(codex_raw.get("model", "")),
         reasoning_effort=str(codex_raw.get("reasoning_effort", "low")).strip().lower(),
+        ignore_user_config=bool(codex_raw.get("ignore_user_config", True)),
         extra_args=_as_str_tuple(codex_raw.get("extra_args", []), "providers.codex.extra_args"),
     )
 
@@ -358,6 +360,7 @@ def render_toml(config: AppConfig) -> str:
         f"binary = {_toml_str(c.binary)}",
         f"model = {_toml_str(c.model)}",
         f"reasoning_effort = {_toml_str(c.reasoning_effort)}",
+        f"ignore_user_config = {_toml_bool(c.ignore_user_config)}",
         f"extra_args = {_toml_str_list(c.extra_args)}",
         "",
         "[notifications]",

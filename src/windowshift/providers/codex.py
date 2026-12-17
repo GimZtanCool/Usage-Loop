@@ -36,6 +36,8 @@ class CodexProvider:
             "--color",
             "never",
         ]
+        if self.config.ignore_user_config:
+            cmd.append("--ignore-user-config")
         if self.config.model:
             cmd.extend(["-m", self.config.model])
         if self.config.reasoning_effort:

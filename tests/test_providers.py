@@ -58,6 +58,7 @@ class ProviderTests(unittest.TestCase):
         self.assertIn("/tmp/empty", cmd)
         self.assertIn("--skip-git-repo-check", cmd)
         self.assertIn("--ephemeral", cmd)
+        self.assertIn("--ignore-user-config", cmd)
         self.assertIn("--sandbox", cmd)
         self.assertIn("read-only", cmd)
         self.assertIn("-m", cmd)

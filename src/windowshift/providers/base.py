@@ -125,6 +125,9 @@ def run_isolated_ping(
             stdout = proc.stdout.strip()
             stderr = proc.stderr.strip()
             ok = proc.returncode == 0
+            raw_error = stderr or stdout or f"Exited with code {proc.returncode}"
+            # Keep the tail of stderr/stdout on failure so startup banners do not hide the root cause.
+            error_preview = "" if ok else raw_error[-360:]
             return PingResult(
                 provider=provider,
                 ok=ok,
@@ -132,7 +135,7 @@ def run_isolated_ping(
                 duration_ms=duration_ms,
                 command=tuple(cmd),
                 output=stdout[:240],
-                error="" if ok else (stderr or stdout or f"Exited with code {proc.returncode}")[:300],
+                error=error_preview,
             )
         except FileNotFoundError:
             duration_ms = int((time.monotonic() - started) * 1000)
