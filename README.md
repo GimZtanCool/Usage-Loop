@@ -26,7 +26,7 @@ If you start coding at `09:00`, your window resets at `14:00`—meaning an inten
 
 ```bash
 # 1. Clone & install editable (no external dependencies required)
-git clone <your-repo-url> windowshift
+git clone https://github.com/GimZtanCool/Usage-Loop.git windowshift
 cd windowshift
 pip install -e .
 # Or run directly without pip install:

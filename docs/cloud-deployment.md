@@ -26,7 +26,7 @@ gcloud compute instances create windowshift-vm \
 ### Step 2: SSH In & Run the Bootstrap Script
 ```bash
 gcloud compute ssh windowshift-vm --zone=us-central1-a
-git clone <your-repo-url> ~/windowshift
+git clone https://github.com/GimZtanCool/Usage-Loop.git ~/windowshift
 cd ~/windowshift
 bash deploy/gcp/bootstrap-e2-micro.sh
 ```
