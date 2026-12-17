@@ -1,0 +1,95 @@
+# Optional GitHub Actions cloud scheduler template.
+# IMPORTANT:
+#   1. Only enable this on a PRIVATE repository.
+#   2. GitHub Actions cron triggers can be delayed 5-30+ minutes during peak UTC load.
+#   3. Codex OAuth refresh tokens rotate on use; for high reliability, prefer the
+#      Google Cloud Always Free e2-micro deployment in deploy/gcp/bootstrap-e2-micro.sh.
+#
+# To activate: uncomment the `schedule` block, add your encrypted secrets in GitHub
+# Settings -> Secrets and variables -> Actions, and adjust the cron expressions to UTC.
+
+name: WindowShift Cloud Ping
+
+on:
+  workflow_dispatch:
+    inputs:
+      provider:
+        description: "Provider to ping (all, agy, codex)"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - agy
+          - codex
+      dry_run:
+        description: "Dry run (do not spend quota)"
+        required: true
+        default: true
+        type: boolean
+  # Example: 06:00 America/Lima (UTC-5) = 11:00 UTC, Mon-Fri
+  # schedule:
+  #   - cron: "0 11 * * 1-5"
+
+concurrency:
+  group: windowshift-cloud-ping
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check provider selection
+        id: target
+        run: |
+          PROVIDER="${{ inputs.provider || 'all' }}"
+          DRY_RUN="${{ inputs.dry_run || 'false' }}"
+          echo "provider=$PROVIDER" >> "$GITHUB_OUTPUT"
+          echo "dry_run=$DRY_RUN" >> "$GITHUB_OUTPUT"
+
+      - name: Install Codex CLI (if needed)
+        if: steps.target.outputs.provider == 'all' || steps.target.outputs.provider == 'codex'
+        run: npm install -g @openai/codex
+
+      - name: Install Antigravity CLI (if needed)
+        if: steps.target.outputs.provider == 'all' || steps.target.outputs.provider == 'agy'
+        run: |
+          curl -fsSL https://antigravity.google/cli/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Restore Codex OAuth session (optional)
+        if: env.HAS_CODEX_AUTH == 'true'
+        env:
+          HAS_CODEX_AUTH: ${{ secrets.CODEX_AUTH_JSON != '' }}
+          CODEX_AUTH_JSON: ${{ secrets.CODEX_AUTH_JSON }}
+        run: |
+          mkdir -p "$HOME/.codex"
+          chmod 700 "$HOME/.codex"
+          printf '%s' "$CODEX_AUTH_JSON" > "$HOME/.codex/auth.json"
+          chmod 600 "$HOME/.codex/auth.json"
+
+      - name: Run WindowShift ping
+        env:
+          PYTHONPATH: src
+        run: |
+          ARGS="--config config.example.toml"
+          if [ "${{ steps.target.outputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          if [ "${{ steps.target.outputs.provider }}" = "all" ]; then
+            python3 -m windowshift ping --all $ARGS
+          else
+            python3 -m windowshift ping --provider "${{ steps.target.outputs.provider }}" $ARGS
+          fi

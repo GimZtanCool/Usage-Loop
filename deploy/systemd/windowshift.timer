@@ -1,0 +1,11 @@
+[Unit]
+Description=Run WindowShift scheduler tick every minute
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=5s
+Persistent=true
+Unit=windowshift.service
+
+[Install]
+WantedBy=timers.target

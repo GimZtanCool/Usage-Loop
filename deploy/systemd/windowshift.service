@@ -1,0 +1,12 @@
+[Unit]
+Description=WindowShift 5-hour quota window scheduler tick
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/.local/bin/windowshift tick --config %h/.config/windowshift/config.toml
+StandardOutput=journal
+StandardError=journal
+TimeoutStartSec=240

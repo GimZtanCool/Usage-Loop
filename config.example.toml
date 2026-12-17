@@ -1,0 +1,76 @@
+# windowshift configuration example
+# Copy to config.toml (or run: windowshift init) and customize to your schedule.
+
+[schedule]
+# IANA timezone name (never use raw offsets like -05:00 so DST is handled cleanly).
+timezone = "America/Lima"
+
+# Schedule mode:
+# - "rolling": Starts at `start_at` and rolls every `window_hours` + `buffer_minutes`
+#              until `quiet_start` (e.g., 06:00 -> 11:05 -> 16:10, pauses overnight).
+# - "fixed":   Fires only at the explicit HH:MM times listed in `fixed_times`.
+mode = "rolling"
+
+# Rolling mode settings
+start_at = "06:00"
+quiet_start = "21:00"
+window_hours = 5
+buffer_minutes = 5
+
+# Fixed mode settings (used only when mode = "fixed")
+fixed_times = ["06:00", "11:05", "16:10"]
+
+# Days of the week when scheduled pings are allowed:
+# mon, tue, wed, thu, fri, sat, sun
+days = ["mon", "tue", "wed", "thu", "fri"]
+
+# Minutes after a scheduled slot during which `windowshift tick` will still fire it
+# (protects against minor timer jitter without firing hours late).
+grace_minutes = 10
+
+# Minimum gap between pings for the same provider (prevents accidental double-triggers).
+min_interval_minutes = 290
+
+[runtime]
+# Where to store execution state, slot deduplication keys, and recent run history.
+state_file = "~/.local/state/windowshift/state.json"
+
+# Hard per-provider subprocess timeout in seconds.
+timeout_seconds = 90
+
+# Minimal prompt sent to start the 5-hour window with near-zero token usage.
+prompt = "Reply with OK."
+
+[providers.agy]
+enabled = true
+binary = "agy"
+# Optional: pin a specific model (leave empty to use your default AGY model)
+model = ""
+# Reasoning effort passed to `agy --effort` (low | medium | high)
+effort = "low"
+# Optional extra CLI flags appended verbatim
+extra_args = []
+
+[providers.codex]
+enabled = true
+binary = "codex"
+# Optional: pin a specific model (leave empty to use your default Codex model)
+model = ""
+# Optional reasoning effort override via `-c model_reasoning_effort="..."` (leave empty to skip)
+reasoning_effort = "low"
+# Optional extra CLI flags appended verbatim
+extra_args = []
+
+[notifications]
+enabled = false
+# Provider: "ntfy" | "discord" | "telegram" | "generic"
+kind = "ntfy"
+# For ntfy: "https://ntfy.sh/your-private-topic"
+# For discord: "https://discord.com/api/webhooks/..."
+# For telegram: "https://api.telegram.org/bot<TOKEN>/sendMessage"
+url = ""
+# Telegram only: target chat_id
+telegram_chat_id = ""
+# Send alerts on failure and/or success
+notify_on_success = false
+notify_on_failure = true

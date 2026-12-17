@@ -1,0 +1,17 @@
+services:
+  windowshift:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    container_name: windowshift
+    restart: unless-stopped
+    volumes:
+      - ../../config.toml:/config/config.toml:ro
+      - windowshift_state:/root/.local/state/windowshift
+      - codex_auth:/root/.codex
+      - gemini_auth:/root/.gemini
+
+volumes:
+  windowshift_state:
+  codex_auth:
+  gemini_auth:

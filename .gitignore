@@ -1,0 +1,38 @@
+# Python build & cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# Local runtime config, state & logs (never commit personal schedule/state)
+config.toml
+state.json
+*.state.json
+*.lock
+logs/
+*.log
+
+# Secrets & credentials (STRICTLY EXCLUDED)
+.env
+.env.*
+auth.json
+*credentials*.json
+*token*.json
+*.pem
+*.key
+.codex/
+.gemini/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
